@@ -11,6 +11,8 @@
 
 import { isBusinessScopedUserId } from './wa-identity'
 import { getT } from '@/lib/i18n/translate'
+import { resolveMetaMediaLink } from '@/lib/storage/media-access'
+import { isMediaHeaderKind } from './media-header-types'
 
 const ti = getT('Validation.interactive')
 
@@ -392,8 +394,8 @@ export interface SendMediaMessageArgs {
   phoneNumberId: string
   accessToken: string
   to: string
+  accountId: string
   kind: MediaKind
-  /** Public URL Meta fetches at send time. */
   link: string
   /** Optional caption — Meta caps at 1024 chars. Documents + images + videos accept it; audio does NOT. */
   caption?: string
@@ -403,7 +405,7 @@ export interface SendMediaMessageArgs {
 }
 
 /**
- * Send an image, video, document, or audio (voice note) via a public URL.
+ * Send an image, video, document, or audio (voice note) via a URL.
  *
  * Used by the Flows engine's `send_media` node and the inbox composer's
  * agent-initiated media sends. Mirrors `sendTextMessage` — single fetch,
@@ -417,14 +419,14 @@ export interface SendMediaMessageArgs {
 export async function sendMediaMessage(
   args: SendMediaMessageArgs,
 ): Promise<MetaSendResult> {
-  const { phoneNumberId, accessToken, to, kind, link, caption, filename, contextMessageId } = args
+  const { phoneNumberId, accessToken, to, accountId, kind, link, caption, filename, contextMessageId } = args
   if (!link) throw new Error('sendMediaMessage requires a link.')
   const url = `${META_API_BASE}/${phoneNumberId}/messages`
 
   // Audio accepts neither caption nor filename per Meta's spec — adding
   // either yields a 400. image/video/document accept a caption; only
   // document accepts a filename.
-  const media: Record<string, unknown> = { link }
+  const media: Record<string, unknown> = { link: await resolveMetaMediaLink(link, accountId) }
   if (caption && kind !== 'audio') media.caption = caption
   if (kind === 'document' && filename) media.filename = filename
 
@@ -457,10 +459,23 @@ import {
   type SendTimeParams,
 } from './template-send-builder'
 
+async function resolveTemplateHeaderLink(
+  template: MessageTemplate,
+  messageParams: SendTimeParams | undefined,
+  accountId: string,
+): Promise<string | undefined> {
+  const link = messageParams?.headerMediaUrl ?? template.header_media_url ?? undefined
+  if (!link || messageParams?.headerMediaId || !isMediaHeaderKind(template.header_type)) {
+    return messageParams?.headerMediaUrl
+  }
+  return resolveMetaMediaLink(link, accountId)
+}
+
 export interface SendTemplateMessageArgs {
   phoneNumberId: string
   accessToken: string
   to: string
+  accountId: string
   templateName: string
   language?: string
   /**
@@ -506,6 +521,7 @@ export async function sendTemplateMessage(
     phoneNumberId,
     accessToken,
     to,
+    accountId,
     templateName,
     language = 'en_US',
     params,
@@ -526,7 +542,7 @@ export async function sendTemplateMessage(
       // `messageParams.body` so the new path covers them too.
       body: messageParams?.body ?? params,
       headerText: messageParams?.headerText,
-      headerMediaUrl: messageParams?.headerMediaUrl,
+      headerMediaUrl: await resolveTemplateHeaderLink(template, messageParams, accountId),
       headerMediaId: messageParams?.headerMediaId,
       buttonParams: messageParams?.buttonParams,
     })

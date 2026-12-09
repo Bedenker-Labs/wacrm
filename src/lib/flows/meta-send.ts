@@ -187,7 +187,6 @@ interface SendMediaEngineArgs {
   conversationId: string
   contactId: string
   kind: MediaKind
-  /** Public URL Meta fetches at send time. */
   link: string
   caption?: string
   /** Document-only; ignored by Meta for image/video. */
@@ -242,6 +241,7 @@ export async function engineSendMedia(
       phoneNumberId,
       accessToken,
       to: phone,
+      accountId: args.accountId,
       kind: args.kind,
       link: args.link,
       caption: args.caption,
