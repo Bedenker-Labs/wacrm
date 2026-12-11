@@ -4,6 +4,7 @@ import { getMediaUrl, downloadMedia } from '@/lib/whatsapp/meta-api'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { getT } from '@/lib/i18n/translate'
 import { mediaProxyHeaders } from '@/lib/media/proxy-response-headers'
+import { isMetaMediaId } from '@/lib/whatsapp/meta-media-url'
 
 const t = getT('Api')
 
@@ -14,7 +15,7 @@ export async function GET(
   try {
     const { mediaId } = await params
 
-    if (!mediaId) {
+    if (!mediaId || !isMetaMediaId(mediaId)) {
       return NextResponse.json(
         { error: t('media.idRequired') },
         { status: 400 }
