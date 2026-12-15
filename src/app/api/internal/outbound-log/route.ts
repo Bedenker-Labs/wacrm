@@ -119,12 +119,24 @@ export async function POST(request: Request) {
       .eq('id', contact.id)
   }
 
+  // Every branch above either assigned a non-null contact or returned early,
+  // but TS can't narrow across the reassignments (the Supabase insert is
+  // untyped). This guard makes the non-null guarantee explicit for the
+  // compiler and is a cheap backstop if a branch ever regresses.
+  if (!contact) {
+    return NextResponse.json(
+      { error: 'contact resolution failed' },
+      { status: 500 },
+    )
+  }
+  const contactId = contact.id as string
+
   // 2) Find or create the conversation (one per account+contact), oldest-first.
   const { data: convRows, error: convFindErr } = await admin
     .from('conversations')
     .select('*')
     .eq('account_id', accountId)
-    .eq('contact_id', contact.id)
+    .eq('contact_id', contactId)
     .order('created_at', { ascending: true })
     .limit(1)
   if (convFindErr) {
@@ -140,7 +152,7 @@ export async function POST(request: Request) {
       .insert({
         account_id: accountId,
         user_id: ownerUserId,
-        contact_id: contact.id,
+        contact_id: contactId,
         status: 'open',
       })
       .select()
@@ -151,7 +163,7 @@ export async function POST(request: Request) {
         .from('conversations')
         .select('*')
         .eq('account_id', accountId)
-        .eq('contact_id', contact.id)
+        .eq('contact_id', contactId)
         .order('created_at', { ascending: true })
         .limit(1)
       conversation = again && again.length > 0 ? again[0] : null
@@ -166,6 +178,17 @@ export async function POST(request: Request) {
     }
   }
 
+  // Same narrowing caveat as the contact block above — make the non-null
+  // guarantee explicit for the compiler.
+  if (!conversation) {
+    return NextResponse.json(
+      { error: 'conversation resolution failed' },
+      { status: 500 },
+    )
+  }
+  const convId = conversation.id as string
+  const prevLastAt = conversation.last_message_at as string | null
+
   // 3) Idempotent insert of the outbound message. The unique index on
   //    (conversation_id, message_id) makes a re-post a no-op; ignoreDuplicates
   //    turns the conflict into ON CONFLICT DO NOTHING, and .select() returns
@@ -177,7 +200,7 @@ export async function POST(request: Request) {
     .from('messages')
     .upsert(
       {
-        conversation_id: conversation.id,
+        conversation_id: convId,
         sender_type: 'bot',
         content_type: 'template',
         content_text: text,
@@ -204,8 +227,7 @@ export async function POST(request: Request) {
   //    (an outbound message is not an unread customer message). Skip entirely
   //    on an idempotent replay.
   if (didInsert) {
-    const prevAt = conversation.last_message_at as string | null
-    if (!prevAt || new Date(sentAt) >= new Date(prevAt)) {
+    if (!prevLastAt || new Date(sentAt) >= new Date(prevLastAt)) {
       await admin
         .from('conversations')
         .update({
@@ -213,14 +235,14 @@ export async function POST(request: Request) {
           last_message_at: sentAt,
           updated_at: new Date().toISOString(),
         })
-        .eq('id', conversation.id)
+        .eq('id', convId)
     }
   }
 
   return NextResponse.json({
     ok: true,
-    conversation_id: conversation.id,
-    contact_id: contact.id,
+    conversation_id: convId,
+    contact_id: contactId,
     inserted: didInsert,
     deduped: !didInsert,
   })
