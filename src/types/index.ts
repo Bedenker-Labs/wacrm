@@ -435,6 +435,7 @@ export interface Broadcast {
    * send. Added in migration 038.
    */
   delivery_locked_at?: string | null;
+  delivery_lease_until?: string | null;
   created_at: string;
 }
 
@@ -619,6 +620,7 @@ export interface ConditionStepConfig {
   operand?: string;
   /** For contact_field equals / message_content contains — comparison value */
   value?: string;
+  timezone?: string;
 }
 
 export interface SendWebhookStepConfig {

@@ -205,6 +205,7 @@
       "waitForSending": "Aguarde a mensagem terminar de ser enviada",
       "reactionFailed": "Falha na reação: {reason}",
       "assignmentUpdateFailed": "Falha ao atualizar a atribuição",
+      "assigneeNoLongerMember": "Esse colega não é mais membro desta conta",
       "networkError": "erro de rede",
       "documentFallback": "Documento",
       "you": "Você"
@@ -790,7 +791,9 @@
       "toastNotLinked": "Seu perfil não está vinculado a uma conta.",
       "toastFailedDraft": "Falha ao salvar o rascunho: {error}",
       "toastDraftSaved": "Rascunho salvo",
-      "broadcastFailed": "Falha no disparo"
+      "broadcastFailed": "Falha no disparo",
+      "toastSendTakenOver": "Outro envio assumiu esta transmissão, então esta aba parou de enviar. Abra a transmissão para acompanhar o progresso.",
+      "toastSendInterrupted": "O envio parou porque a conexão com o servidor caiu. Abra a transmissão e use Retomar envio para enviar aos destinatários restantes. O botão aparece em até 5 minutos."
     },
     "wizard": {
       "next": "Avançar",
@@ -1132,6 +1135,7 @@
         },
         "operandLabel": "Operando",
         "placeholderTime": "HH:mm-HH:mm",
+        "timezoneLabel": "Fuso horário",
         "placeholderContact": "nome / e-mail / empresa",
         "placeholderTag": "id da tag",
         "urlLabel": "URL",
@@ -1221,6 +1225,7 @@
       "statusHandedOff": "Transferida",
       "statusTimedOut": "Tempo esgotado",
       "statusPaused": "Pausada pelo agente",
+      "statusCancelled": "Cancelada",
       "statusFailed": "Falhou"
     },
     "builder": {
@@ -1577,6 +1582,7 @@
       "category": "Categoria",
       "language": "Idioma",
       "langFixed": "O idioma é fixo depois que o modelo existe na Meta.",
+      "categoryFixed": "A categoria de um modelo aprovado não pode ser alterada.",
       "langHint": "Deve corresponder exatamente ao código na Meta — <code>en_US</code> e <code>en</code> são diferentes.",
       "header": "Cabeçalho",
       "headerNone": "Nenhum",
@@ -1987,6 +1993,8 @@
       "removeFailed": "Falha ao remover.",
       "reindexSuccess": "{count} documento(s) reindexado(s).",
       "reindexFailed": "Falha ao reindexar.",
+      "reindexWithFailures": "{reindexed} de {total} documento(s) reindexado(s). {failedCount} falharam: {titles}. Use Reindexar para tentar novamente.",
+      "reindexKeywordOnly": "{count} documento(s) reindexado(s), mas {keywordOnlyCount} só podem ser encontrados por palavra-chave (a indexação semântica falhou). Use Reindexar para tentar novamente.",
       "title": "Base de conhecimento",
       "description": "Adicione FAQs, políticas ou detalhes de produtos. O assistente recupera os trechos relevantes ao redigir e responder automaticamente, para responder em vez de transferir.{searchType}",
       "semanticSearchOn": " A busca semântica está ativa (chave de embeddings definida).",
@@ -2088,6 +2096,8 @@
       "usedBody": "Este convite já foi aceito. Se não foi você, peça ao administrador da conta para enviar um novo link.",
       "expiredTitle": "Convite expirado",
       "expiredBody": "Este convite expirou. Peça ao administrador da conta para enviar um novo — leva apenas alguns segundos para gerar.",
+      "rateLimitedTitle": "Muitas tentativas",
+      "rateLimitedBody": "Você verificou este convite muitas vezes em pouco tempo. Aguarde um minuto e tente novamente.",
       "serverErrorTitle": "Algo deu errado",
       "serverErrorBody": "Não conseguimos verificar este convite agora. Tente recarregar a página em instantes."
     },
@@ -2304,7 +2314,9 @@
       "accountUnresolved": "Não foi possível identificar sua conta."
     },
     "media": {
-      "noAttachment": "Esta mensagem não tem anexo."
+      "noAttachment": "Esta mensagem não tem anexo.",
+      "foreignObject": "Este anexo pertence a outra conta.",
+      "signFailed": "Não foi possível preparar o anexo para envio."
     },
     "ai": {
       "timeout": "O provedor de IA demorou demais para responder.",
@@ -2365,6 +2377,10 @@
       "pausedWhileWaitingForReply": "automação pausada enquanto aguardava resposta",
       "noReplyWithin24h": "sem resposta em 24h",
       "parkForReplyFailed": "não foi possível aguardar a resposta: {message}",
+      "pausedWhileWaiting": "automação pausada durante a espera",
+      "stepRemovedWhileWaiting": "a etapa em que esta execução aguardava foi removida ou saiu do seu ramo",
+      "scheduleWaitFailed": "não foi possível agendar a espera: {message}",
+      "supersededByNewerRun": "substituída por uma execução mais recente desta automação para o mesmo contato",
       "destinationNotAllowed": "send_webhook: destino não permitido",
       "webhookStatus": "o webhook retornou {status}",
       "conversationNotInAccount": "a conversa não pertence a esta conta",
@@ -2381,6 +2397,8 @@
       "entryMissing": "O nó de entrada \"{id}\" não existe.",
       "duplicateNodeKey": "node_key duplicado: \"{key}\".",
       "unreachable": "O nó \"{key}\" não pode ser alcançado a partir do nó de entrada.",
+      "autoAdvanceCycle": "Os nós {keys} voltam uns para os outros sem esperar pelo cliente, então o fluxo continuaria enviando mensagens. Adicione uma etapa de botões, lista ou pergunta ao loop, ou interrompa-o.",
+      "autoAdvanceChainTooLong": "O nó \"{key}\" inicia {count} etapas seguidas que rodam sem esperar pelo cliente. Um fluxo pode executar no máximo {max} etapas assim antes de esperar; adicione uma etapa de botões, lista ou pergunta para dividir a sequência.",
       "keywordsRequired": "Gatilhos por palavra-chave precisam de pelo menos uma palavra-chave.",
       "blankKeywords": "{count} {count, plural, =1 {palavra-chave está em branco} other {palavras-chave estão em branco}} — elas não vão corresponder a nada.",
       "startNeedsNext": "O nó Início precisa apontar para um próximo nó.",
@@ -2445,6 +2463,8 @@
       "waitUnitInvalid": "a unidade de espera deve ser minutos, horas ou dias",
       "conditionSubjectRequired": "o assunto da condição é obrigatório",
       "conditionOperandRequired": "o operando da condição é obrigatório",
+      "conditionValueRequired": "o valor da condição é obrigatório",
+      "conditionTimezoneInvalid": "o fuso horário da condição não é um fuso IANA válido",
       "webhookUrlRequired": "a URL do webhook é obrigatória",
       "webhookUrlScheme": "a URL do webhook deve usar http ou https",
       "webhookUrlInvalid": "a URL do webhook não é uma URL válida",
@@ -2609,15 +2629,16 @@
         "updateDocFailed": "Falha ao atualizar o documento",
         "indexingFailed": "falha na indexação",
         "updatedIndexFailed": "Atualizado, mas a indexação semântica falhou ({message}). A busca por palavras-chave continua funcionando; use Reindexar para tentar novamente.",
+        "updatedNotIndexed": "Atualizado, mas a indexação falhou ({message}). O documento ainda não pode ser encontrado na busca; use Reindexar para tentar novamente.",
         "updatedKeywordOnly": "Atualizado apenas com busca por palavras-chave — não foi possível descriptografar sua chave de embeddings (verifique a ENCRYPTION_KEY e informe a chave novamente).",
         "deleteDocFailed": "Falha ao excluir o documento",
         "loadDocsFailed": "Falha ao carregar os documentos",
         "reindexKeyCorrupt": "Não foi possível descriptografar sua chave de embeddings (verifique a ENCRYPTION_KEY e informe a chave novamente em Configurações → Assistente de IA). Nada foi reindexado.",
-        "reindexPartial": "{reindexed} reindexado(s), depois ocorreu um erro: {message}",
         "loadKbFailed": "Falha ao carregar a base de conhecimento",
         "titleContentRequired": "Título e conteúdo são obrigatórios",
         "saveDocFailed": "Falha ao salvar o documento",
         "savedIndexFailed": "Salvo, mas a indexação semântica falhou ({message}). A busca por palavras-chave continua funcionando; use Reindexar para tentar novamente.",
+        "savedNotIndexed": "Salvo, mas a indexação falhou ({message}). O documento ainda não pode ser encontrado na busca; use Reindexar para tentar novamente.",
         "savedKeywordOnly": "Salvo apenas com busca por palavras-chave — não foi possível descriptografar sua chave de embeddings (verifique a ENCRYPTION_KEY e informe a chave novamente)."
       }
     },
@@ -2634,6 +2655,8 @@
     "flows": {
       "statusInvalid": "O status deve ser 'draft', 'active' ou 'archived'",
       "cannotActivate": "Não é possível ativar o fluxo — corrija os problemas abaixo primeiro.",
+      "cannotSaveActive": "Este fluxo está ativo, então não pode ser salvo com estes problemas. Corrija-os ou pause o fluxo primeiro.",
+      "timeoutHoursInvalid": "on_timeout_hours deve ser um número maior que 0 e no máximo {max}.",
       "nameEmpty": "O nome não pode ficar vazio",
       "unknownTemplate": "Modelo de fluxo desconhecido \"{slug}\"",
       "insertFailed": "falha ao criar o fluxo",
@@ -2674,7 +2697,8 @@
     },
     "media": {
       "idRequired": "O ID da mídia é obrigatório",
-      "fetchFailed": "Falha ao buscar a mídia"
+      "fetchFailed": "Falha ao buscar a mídia",
+      "notFound": "Mídia não encontrada"
     },
     "react": {
       "idEmojiRequired": "message_id e emoji são obrigatórios",
@@ -2698,6 +2722,7 @@
       "neverSubmitted": "Este modelo nunca foi enviado à Meta — use Novo modelo para enviá-lo.",
       "statusNotEditable": "Modelos com status {status} não podem ser editados. Permitidos: APPROVED, REJECTED, PAUSED.",
       "authNotEditable": "Modelos de AUTENTICAÇÃO não podem ser editados aqui — gerencie-os no Gerenciador do WhatsApp da Meta.",
+      "categoryLockedApproved": "A Meta não permite alterar a categoria de um modelo aprovado. Crie um novo modelo.",
       "validationFailed": "Falha na validação.",
       "headerUploadFailed": "Falha ao enviar a mídia do cabeçalho.",
       "metaEditFailed": "Falha ao editar na Meta.",
@@ -2711,6 +2736,7 @@
       "metaSubmitFailed": "Falha ao enviar à Meta.",
       "rateLimit": "Limite de requisições da Meta atingido (100 criações de modelo por hora). Tente novamente mais tarde.",
       "submittedSaveFailed": "Enviado à Meta, mas falhou ao salvar localmente: {message}. Use \"Sincronizar da Meta\" para recuperar.",
+      "alreadyExists": "Já existe um modelo chamado {name} ({language}) nesta conta. Edite ou reenvie esse modelo em vez de criar um novo.",
       "submitFailed": "Falha ao enviar o modelo.",
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"

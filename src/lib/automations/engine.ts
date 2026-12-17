@@ -24,7 +24,9 @@ import { MAX_TAG_CHAIN_DEPTH, getTagChainDepth } from '@/lib/contacts/tag-chain'
 import { engineSendText, engineSendTemplate, engineSendInteractive } from './meta-send'
 import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
+import { isBlockedDestinationError, pinnedFetch } from '@/lib/webhooks/pinned-fetch'
 import { getT } from '@/lib/i18n/translate'
+import { isWithinTimeWindow } from './time-of-day'
 
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
@@ -170,6 +172,7 @@ export async function resumePendingExecution(pending: {
   parent_step_id: string | null
   branch: 'yes' | 'no' | null
   next_step_position: number
+  parked_step_id?: string | null
   context: AutomationContext
 }): Promise<void> {
   const db = supabaseAdmin()
@@ -185,14 +188,24 @@ export async function resumePendingExecution(pending: {
     return
   }
 
+  if (!(automation as Automation).is_active) {
+    await markPending(pending.id, 'expired')
+    await setLogError(pending.log_id, tErr('pausedWhileWaiting'))
+    return
+  }
+
   try {
+    const resumePoint = await resolveResumePoint(pending, pending.automation_id)
+    if (!resumePoint) {
+      await markPending(pending.id, 'expired')
+      await setLogError(pending.log_id, tErr('stepRemovedWhileWaiting'))
+      return
+    }
     await runResumed({
       automation: automation as Automation,
       contactId: pending.contact_id,
       context: pending.context ?? {},
-      parentStepId: pending.parent_step_id,
-      branch: pending.branch,
-      startPosition: pending.next_step_position,
+      ...resumePoint,
       logId: pending.log_id,
       triggerEvent: 'resumed_wait',
     })
@@ -275,6 +288,13 @@ export async function resumeAwaitingReply(input: AwaitingReplyInput): Promise<bo
       return false
     }
 
+    const resumePoint = await resolveResumePoint(pending, pending.automation_id)
+    if (!resumePoint) {
+      await markPending(pending.id, 'expired')
+      await setLogError(pending.log_id, tErr('stepRemovedWhileWaiting'))
+      return false
+    }
+
     await runResumed({
       automation: automation as Automation,
       contactId: pending.contact_id,
@@ -286,9 +306,7 @@ export async function resumeAwaitingReply(input: AwaitingReplyInput): Promise<bo
         conversation_id: input.context.conversation_id,
         interactive_reply_id: input.context.interactive_reply_id,
       },
-      parentStepId: pending.parent_step_id,
-      branch: pending.branch,
-      startPosition: pending.next_step_position,
+      ...resumePoint,
       logId: pending.log_id,
       triggerEvent: 'resumed_reply',
     })
@@ -339,6 +357,7 @@ interface PendingRow {
   parent_step_id: string | null
   branch: 'yes' | 'no' | null
   next_step_position: number
+  parked_step_id?: string | null
   context: AutomationContext | null
 }
 
@@ -383,6 +402,63 @@ export async function runAutomationForContact(
   } catch (err) {
     console.error('[automations] runAutomationForContact failed:', err)
   }
+}
+
+type ResumePoint = Pick<ExecuteArgs, 'parentStepId' | 'branch' | 'startPosition'>
+
+async function resolveResumePoint(
+  pending: Pick<PendingRow, 'parent_step_id' | 'branch' | 'next_step_position' | 'parked_step_id'>,
+  automationId: string,
+): Promise<ResumePoint | null> {
+  if (pending.parked_step_id) {
+    const { data: parkedStep, error } = await supabaseAdmin()
+      .from('automation_steps')
+      .select('id, parent_step_id, branch, position')
+      .eq('id', pending.parked_step_id)
+      .eq('automation_id', automationId)
+      .maybeSingle()
+    if (error) throw new Error(error.message)
+    if (!parkedStep) return null
+    const step = parkedStep as Pick<AutomationStep, 'parent_step_id' | 'branch' | 'position'>
+    return {
+      parentStepId: step.parent_step_id ?? null,
+      branch: step.parent_step_id ? (step.branch ?? 'yes') : null,
+      startPosition: step.position + 1,
+    }
+  }
+  if (pending.branch !== null && pending.parent_step_id === null) return null
+  return {
+    parentStepId: pending.parent_step_id,
+    branch: pending.branch,
+    startPosition: pending.next_step_position,
+  }
+}
+
+export const STALLED_CLAIM_MS = 15 * 60 * 1000
+
+export async function claimPendingExecution(id: string, now: Date = new Date()): Promise<boolean> {
+  const { data } = await supabaseAdmin()
+    .from('automation_pending_executions')
+    .update({ status: 'running', claimed_at: now.toISOString() })
+    .eq('id', id)
+    .eq('status', 'pending')
+    .select('id')
+    .maybeSingle()
+  return Boolean(data)
+}
+
+export async function requeueStalledExecutions(now: Date = new Date()): Promise<number> {
+  const { data, error } = await supabaseAdmin()
+    .from('automation_pending_executions')
+    .update({ status: 'pending', claimed_at: null })
+    .eq('status', 'running')
+    .lt('claimed_at', new Date(now.getTime() - STALLED_CLAIM_MS).toISOString())
+    .select('id')
+  if (error) {
+    console.error('[automations] requeue stalled executions failed:', error)
+    return 0
+  }
+  return (data ?? []).length
 }
 
 // ------------------------------------------------------------
@@ -501,21 +577,18 @@ async function executeStepsFrom(args: ExecuteArgs): Promise<ScopeOutcome> {
     // scope. The cron endpoint will pick it up later.
     if (step.step_type === 'wait') {
       const cfg = step.step_config as WaitStepConfig
-      const ms = waitMs(cfg)
-      await db.from('automation_pending_executions').insert({
-        automation_id: args.automation.id,
-        // Tenancy: account_id required NOT NULL post-017.
-        account_id: args.automation.account_id,
-        user_id: args.automation.user_id,
-        contact_id: args.contactId,
-        log_id: args.logId,
-        parent_step_id: args.parentStepId,
-        branch: args.branch,
-        next_step_position: step.position + 1,
-        context: args.context,
-        run_at: new Date(Date.now() + ms).toISOString(),
-        status: 'pending',
-      })
+      const waitErr = await parkForWait(step, args, new Date(Date.now() + waitMs(cfg)))
+      if (waitErr) {
+        errorMessage = tErr('scheduleWaitFailed', { message: waitErr.message })
+        results.push({
+          step_id: step.id,
+          step_type: step.step_type,
+          status: 'failed',
+          detail: errorMessage,
+        })
+        status = 'failed'
+        break
+      }
       results.push({
         step_id: step.id,
         step_type: step.step_type,
@@ -549,6 +622,10 @@ async function executeStepsFrom(args: ExecuteArgs): Promise<ScopeOutcome> {
         // (see runResumed).
         if (branchOutcome === 'suspended') {
           return suspend(args, results, errorMessage)
+        }
+        if (branchOutcome === 'failed') {
+          status = 'failed'
+          break
         }
         continue
       }
@@ -650,6 +727,52 @@ async function runResumed(args: ExecuteArgs): Promise<void> {
   }
 }
 
+const UNIQUE_VIOLATION = '23505'
+
+async function parkForWait(
+  step: AutomationStep,
+  args: ExecuteArgs,
+  runAt: Date,
+): Promise<{ message: string } | null> {
+  const db = supabaseAdmin()
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (args.contactId) {
+      const { data: retired, error: supErr } = await db
+        .from('automation_pending_executions')
+        .update({ status: 'superseded' })
+        .eq('account_id', args.automation.account_id)
+        .eq('automation_id', args.automation.id)
+        .eq('contact_id', args.contactId)
+        .eq('parked_step_id', step.id)
+        .eq('status', 'pending')
+        .select('log_id')
+      if (supErr) return supErr
+      for (const row of (retired ?? []) as { log_id: string | null }[]) {
+        if (row.log_id !== args.logId) {
+          await setLogError(row.log_id, tErr('supersededByNewerRun'))
+        }
+      }
+    }
+    const { error } = await db.from('automation_pending_executions').insert({
+      automation_id: args.automation.id,
+      account_id: args.automation.account_id,
+      user_id: args.automation.user_id,
+      contact_id: args.contactId,
+      log_id: args.logId,
+      parent_step_id: args.parentStepId,
+      branch: args.branch,
+      next_step_position: step.position + 1,
+      parked_step_id: step.id,
+      context: args.context,
+      run_at: runAt.toISOString(),
+      status: 'pending',
+    })
+    const lostRace = (error as { code?: string } | null)?.code === UNIQUE_VIOLATION
+    if (!error || !lostRace || attempt === 1) return error
+  }
+  return null
+}
+
 function waitsForReply(step: AutomationStep): boolean {
   if (step.step_type !== 'send_buttons' && step.step_type !== 'send_list') return false
   return (step.step_config as SendButtonsStepConfig).wait_for_reply === true
@@ -677,6 +800,7 @@ async function parkForReply(step: AutomationStep, args: ExecuteArgs): Promise<vo
     parent_step_id: args.parentStepId,
     branch: args.branch,
     next_step_position: step.position + 1,
+    parked_step_id: step.id,
     context: args.context,
     // For awaiting_reply rows run_at is the reply deadline (migration 045).
     run_at: new Date(Date.now() + REPLY_WAIT_MS).toISOString(),
@@ -925,7 +1049,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         throw new Error(tErr('destinationNotAllowed'))
       }
       const body = cfg.body_template ? interpolate(cfg.body_template, args) : JSON.stringify(args.context)
-      const res = await fetch(cfg.url, {
+      const res = await pinnedFetch(cfg.url, {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...(cfg.headers ?? {}) },
         body,
@@ -934,6 +1058,9 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         // so a hung/slow internal host can't tie up the runner.
         redirect: 'manual',
         signal: AbortSignal.timeout(10_000),
+      }).catch((err: unknown) => {
+        if (isBlockedDestinationError(err)) throw new Error(tErr('destinationNotAllowed'))
+        throw err
       })
       if (!res.ok) throw new Error(tErr('webhookStatus', { status: String(res.status) }))
       return `webhook ${res.status}`
@@ -1092,7 +1219,7 @@ async function evaluateCondition(cfg: ConditionStepConfig, args: ExecuteArgs): P
       return (count ?? 0) > 0
     }
     case 'contact_field': {
-      if (!args.contactId || !cfg.operand) return false
+      if (!args.contactId || !cfg.operand || !(cfg.value ?? '').trim()) return false
       // Scope to the account so the condition can't be turned into a
       // cross-tenant read oracle via the service-role client.
       const { data } = await db
@@ -1102,27 +1229,16 @@ async function evaluateCondition(cfg: ConditionStepConfig, args: ExecuteArgs): P
         .eq('account_id', args.automation.account_id)
         .maybeSingle()
       const v = (data as Record<string, unknown> | null)?.[cfg.operand]
-      return v != null && String(v) === String(cfg.value ?? '')
+      return v != null && String(v) === String(cfg.value)
     }
     case 'message_content': {
+      const needle = (cfg.value ?? '').trim().toLowerCase()
+      if (!needle) return false
       const text = (args.context.message_text ?? '').toString()
-      return text.toLowerCase().includes((cfg.value ?? '').toLowerCase())
+      return text.toLowerCase().includes(needle)
     }
-    case 'time_of_day': {
-      // operand form "HH:mm-HH:mm" — true if now is within that window
-      // (supports over-midnight ranges like "18:00-09:00").
-      const [from, to] = (cfg.operand ?? '').split('-')
-      if (!from || !to) return false
-      const now = new Date()
-      const mins = now.getHours() * 60 + now.getMinutes()
-      const parse = (s: string) => {
-        const [h, m] = s.split(':').map(Number)
-        return (h || 0) * 60 + (m || 0)
-      }
-      const f = parse(from)
-      const t = parse(to)
-      return f <= t ? mins >= f && mins < t : mins >= f || mins < t
-    }
+    case 'time_of_day':
+      return isWithinTimeWindow(cfg.operand, new Date(), cfg.timezone)
     default:
       return false
   }

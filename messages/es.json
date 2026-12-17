@@ -205,6 +205,7 @@
       "waitForSending": "Espera a que el mensaje termine de enviarse",
       "reactionFailed": "Error en la reacción: {reason}",
       "assignmentUpdateFailed": "Error al actualizar la asignación",
+      "assigneeNoLongerMember": "Ese compañero ya no es miembro de esta cuenta",
       "networkError": "error de red",
       "documentFallback": "Documento",
       "you": "Tú"
@@ -790,7 +791,9 @@
       "toastNotLinked": "Tu perfil no está vinculado a una cuenta.",
       "toastFailedDraft": "Error al guardar el borrador: {error}",
       "toastDraftSaved": "Borrador guardado",
-      "broadcastFailed": "Falló la difusión"
+      "broadcastFailed": "Falló la difusión",
+      "toastSendTakenOver": "Otro envío tomó el control de esta difusión, así que esta pestaña dejó de enviar. Abre la difusión para seguir su progreso.",
+      "toastSendInterrupted": "El envío se detuvo porque se perdió la conexión con el servidor. Abre la difusión y usa Reanudar envío para enviar a los destinatarios restantes. El botón aparece en un máximo de 5 minutos."
     },
     "wizard": {
       "next": "Siguiente",
@@ -1132,6 +1135,7 @@
         },
         "operandLabel": "Operando",
         "placeholderTime": "HH:mm-HH:mm",
+        "timezoneLabel": "Zona horaria",
         "placeholderContact": "name / email / company",
         "placeholderTag": "id de etiqueta",
         "urlLabel": "URL",
@@ -1221,6 +1225,7 @@
       "statusHandedOff": "Transferida",
       "statusTimedOut": "Tiempo agotado",
       "statusPaused": "Pausada por el agente",
+      "statusCancelled": "Cancelada",
       "statusFailed": "Fallida"
     },
     "builder": {
@@ -1577,6 +1582,7 @@
       "category": "Categoría",
       "language": "Idioma",
       "langFixed": "El idioma es fijo una vez que la plantilla existe en Meta.",
+      "categoryFixed": "La categoría de una plantilla aprobada no se puede cambiar.",
       "langHint": "Debe coincidir exactamente con el código en Meta: <code>en_US</code> y <code>en</code> son distintos.",
       "header": "Encabezado",
       "headerNone": "Ninguno",
@@ -1987,6 +1993,8 @@
       "removeFailed": "Error al eliminar.",
       "reindexSuccess": "{count} documento(s) reindexado(s).",
       "reindexFailed": "Error al reindexar.",
+      "reindexWithFailures": "Se reindexaron {reindexed} de {total} documento(s). {failedCount} fallaron: {titles}. Usa Reindexar para reintentar.",
+      "reindexKeywordOnly": "Se reindexaron {count} documento(s), pero {keywordOnlyCount} solo se pueden encontrar por palabra clave (la indexación semántica falló). Usa Reindexar para reintentar.",
       "title": "Base de conocimiento",
       "description": "Agrega preguntas frecuentes, políticas o detalles de productos. El asistente recupera los fragmentos relevantes al redactar y responder automáticamente, para poder responder en lugar de derivar.{searchType}",
       "semanticSearchOn": " La búsqueda semántica está activada (clave de embeddings configurada).",
@@ -2088,6 +2096,8 @@
       "usedBody": "Esta invitación ya fue aceptada. Si no fuiste tú, pide al administrador de la cuenta que envíe un enlace nuevo.",
       "expiredTitle": "Invitación expirada",
       "expiredBody": "Esta invitación expiró. Pide al administrador de la cuenta que envíe una nueva; generarla toma solo unos segundos.",
+      "rateLimitedTitle": "Demasiados intentos",
+      "rateLimitedBody": "Has comprobado esta invitación demasiadas veces en poco tiempo. Espera un minuto y vuelve a intentarlo.",
       "serverErrorTitle": "Algo salió mal",
       "serverErrorBody": "No pudimos verificar esta invitación en este momento. Intenta recargar la página en un momento."
     },
@@ -2304,7 +2314,9 @@
       "accountUnresolved": "No se pudo identificar tu cuenta."
     },
     "media": {
-      "noAttachment": "Este mensaje no tiene archivo adjunto."
+      "noAttachment": "Este mensaje no tiene archivo adjunto.",
+      "foreignObject": "Este archivo adjunto pertenece a otra cuenta.",
+      "signFailed": "No se pudo preparar el archivo adjunto para enviarlo."
     },
     "ai": {
       "timeout": "El proveedor de IA tardó demasiado en responder.",
@@ -2365,6 +2377,10 @@
       "pausedWhileWaitingForReply": "automatización pausada mientras esperaba respuesta",
       "noReplyWithin24h": "sin respuesta en 24 h",
       "parkForReplyFailed": "no se pudo esperar la respuesta: {message}",
+      "pausedWhileWaiting": "automatización pausada durante la espera",
+      "stepRemovedWhileWaiting": "el paso en el que esperaba esta ejecución se eliminó o salió de su rama",
+      "scheduleWaitFailed": "no se pudo programar la espera: {message}",
+      "supersededByNewerRun": "reemplazada por una ejecución más reciente de esta automatización para el mismo contacto",
       "destinationNotAllowed": "send_webhook: destino no permitido",
       "webhookStatus": "el webhook devolvió {status}",
       "conversationNotInAccount": "la conversación no pertenece a esta cuenta",
@@ -2381,6 +2397,8 @@
       "entryMissing": "El nodo de entrada \"{id}\" no existe.",
       "duplicateNodeKey": "node_key duplicado: \"{key}\".",
       "unreachable": "El nodo \"{key}\" no es accesible desde el nodo de entrada.",
+      "autoAdvanceCycle": "Los nodos {keys} vuelven unos a otros sin esperar al cliente, así que el flujo seguiría enviando mensajes. Añade un paso de botones, lista o pregunta al bucle, o rómpelo.",
+      "autoAdvanceChainTooLong": "El nodo \"{key}\" inicia {count} pasos seguidos que se ejecutan sin esperar al cliente. Un flujo puede ejecutar como máximo {max} pasos así antes de esperar; añade un paso de botones, lista o pregunta para dividir la cadena.",
       "keywordsRequired": "Los disparadores por palabra clave necesitan al menos una palabra clave.",
       "blankKeywords": "{count} {count, plural, =1 {palabra clave está vacía} other {palabras clave están vacías}}: no coincidirán con nada.",
       "startNeedsNext": "El nodo Inicio debe apuntar a un nodo siguiente.",
@@ -2445,6 +2463,8 @@
       "waitUnitInvalid": "la unidad de espera debe ser minutos, horas o días",
       "conditionSubjectRequired": "el sujeto de la condición es obligatorio",
       "conditionOperandRequired": "el operando de la condición es obligatorio",
+      "conditionValueRequired": "el valor de la condición es obligatorio",
+      "conditionTimezoneInvalid": "la zona horaria de la condición no es una zona IANA válida",
       "webhookUrlRequired": "la URL del webhook es obligatoria",
       "webhookUrlScheme": "la URL del webhook debe usar http o https",
       "webhookUrlInvalid": "la URL del webhook no es una URL válida",
@@ -2609,15 +2629,16 @@
         "updateDocFailed": "Error al actualizar el documento",
         "indexingFailed": "error de indexación",
         "updatedIndexFailed": "Actualizado, pero la indexación semántica falló ({message}). La búsqueda por palabras clave sigue funcionando; usa Reindexar para reintentar.",
+        "updatedNotIndexed": "Actualizado, pero la indexación falló ({message}). El documento aún no aparece en las búsquedas; usa Reindexar para reintentar.",
         "updatedKeywordOnly": "Actualizado solo con búsqueda por palabras clave: no se pudo descifrar tu clave de embeddings (revisa ENCRYPTION_KEY y vuelve a ingresar la clave).",
         "deleteDocFailed": "Error al eliminar el documento",
         "loadDocsFailed": "Error al cargar los documentos",
         "reindexKeyCorrupt": "No se pudo descifrar tu clave de embeddings (revisa ENCRYPTION_KEY y vuelve a ingresar la clave en Configuración → Asistente de IA). No se reindexó nada.",
-        "reindexPartial": "Se reindexaron {reindexed} y luego ocurrió un error: {message}",
         "loadKbFailed": "Error al cargar la base de conocimiento",
         "titleContentRequired": "El título y el contenido son obligatorios",
         "saveDocFailed": "Error al guardar el documento",
         "savedIndexFailed": "Guardado, pero la indexación semántica falló ({message}). La búsqueda por palabras clave sigue funcionando; usa Reindexar para reintentar.",
+        "savedNotIndexed": "Guardado, pero la indexación falló ({message}). El documento aún no aparece en las búsquedas; usa Reindexar para reintentar.",
         "savedKeywordOnly": "Guardado solo con búsqueda por palabras clave: no se pudo descifrar tu clave de embeddings (revisa ENCRYPTION_KEY y vuelve a ingresar la clave)."
       }
     },
@@ -2634,6 +2655,8 @@
     "flows": {
       "statusInvalid": "El estado debe ser 'draft', 'active' o 'archived'",
       "cannotActivate": "No se puede activar el flujo: primero corrige los problemas de abajo.",
+      "cannotSaveActive": "Este flujo está activo, así que no se puede guardar con estos problemas. Corrígelos o pausa el flujo primero.",
+      "timeoutHoursInvalid": "on_timeout_hours debe ser un número mayor que 0 y como máximo {max}.",
       "nameEmpty": "El nombre no puede estar vacío",
       "unknownTemplate": "Plantilla de flujo desconocida \"{slug}\"",
       "insertFailed": "error al crear el flujo",
@@ -2674,7 +2697,8 @@
     },
     "media": {
       "idRequired": "El ID del archivo multimedia es obligatorio",
-      "fetchFailed": "Error al obtener el archivo multimedia"
+      "fetchFailed": "Error al obtener el archivo multimedia",
+      "notFound": "Archivo multimedia no encontrado"
     },
     "react": {
       "idEmojiRequired": "message_id y emoji son obligatorios",
@@ -2698,6 +2722,7 @@
       "neverSubmitted": "Esta plantilla nunca se envió a Meta: usa Nueva plantilla para enviarla.",
       "statusNotEditable": "Las plantillas con estado {status} no se pueden editar. Permitidos: APPROVED, REJECTED, PAUSED.",
       "authNotEditable": "Las plantillas de AUTENTICACIÓN no se pueden editar aquí: adminístralas en el Administrador de WhatsApp de Meta.",
+      "categoryLockedApproved": "Meta no permite cambiar la categoría de una plantilla aprobada. Crea una plantilla nueva.",
       "validationFailed": "Error de validación.",
       "headerUploadFailed": "Error al subir el archivo multimedia del encabezado.",
       "metaEditFailed": "Error al editar en Meta.",
@@ -2711,6 +2736,7 @@
       "metaSubmitFailed": "Error al enviar a Meta.",
       "rateLimit": "Se alcanzó el límite de Meta (100 creaciones de plantillas por hora). Inténtalo de nuevo más tarde.",
       "submittedSaveFailed": "Enviada a Meta, pero falló el guardado local: {message}. Usa \"Sincronizar desde Meta\" para recuperarla.",
+      "alreadyExists": "Ya existe una plantilla llamada {name} ({language}) en esta cuenta. Edita o vuelve a enviar esa plantilla en lugar de crear una nueva.",
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
