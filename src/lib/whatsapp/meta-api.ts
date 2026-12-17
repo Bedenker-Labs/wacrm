@@ -31,6 +31,13 @@ export interface MetaPhoneInfo {
   quality_rating?: string
 }
 
+export interface MetaPhoneHealth {
+  id: string
+  display_phone_number?: string
+  quality_rating?: string
+  whatsapp_business_manager_messaging_limit?: string
+}
+
 interface MetaErrorResponse {
   error?: {
     message?: string
