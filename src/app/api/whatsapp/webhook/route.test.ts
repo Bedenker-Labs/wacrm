@@ -110,34 +110,53 @@ vi.mock('@supabase/supabase-js', () => ({
               }),
             }),
           }
-        case 'broadcast_recipients':
-          // Two chains land here:
-          //   flagBroadcastReplyIfAny: select().eq().eq().in().order().limit()
-          //   handleStatusUpdate:      select().eq().maybeSingle(), then
-          //                            update().eq()
-          return {
-            select: () => ({
-              eq: () => ({
-                eq: () => ({
-                  in: () => ({
-                    order: () => ({
-                      limit: () =>
-                        Promise.resolve({ data: [], error: null }),
-                    }),
-                  }),
-                }),
-                maybeSingle: () =>
-                  Promise.resolve({
-                    data: h.state.broadcastRecipient,
-                    error: null,
-                  }),
+        case 'broadcast_recipients': {
+          // Chains that land here:
+          //   flagBroadcastReply: select(...broadcasts!inner...).eq().eq().order().limit()
+          //   applyBroadcastRecipientStatus: select(...).eq().eq() (awaited),
+          //     then update().in('id').in('status').select('id')
+          const ownedRow = h.state.broadcastRecipient
+            ? {
+                id: h.state.broadcastRecipient.id,
+                status: h.state.broadcastRecipient.status,
+                broadcasts: { account_id: 'acc-1' },
+              }
+            : null
+          const chain = {
+            eq: () => chain,
+            in: () => chain,
+            order: () => chain,
+            limit: () => Promise.resolve({ data: [], error: null }),
+            maybeSingle: () =>
+              Promise.resolve({
+                data: h.state.broadcastRecipient,
+                error: null,
               }),
-            }),
+            then: (resolve: (r: { data: unknown[]; error: null }) => unknown) =>
+              resolve({ data: ownedRow ? [ownedRow] : [], error: null }),
+          }
+          return {
+            select: () => chain,
             update: (patch: Record<string, unknown>) => {
               h.state.recipientUpdates.push(patch)
-              return { eq: () => Promise.resolve({ error: null }) }
+              const write = {
+                in: () => write,
+                eq: () => write,
+                select: () =>
+                  Promise.resolve({
+                    data: h.state.broadcastRecipient ? [{ id: 'rec-1' }] : [],
+                    error: null,
+                  }),
+                then: (resolve: (r: { data: unknown[]; error: null }) => unknown) =>
+                  resolve({
+                    data: h.state.broadcastRecipient ? [{ id: 'rec-1' }] : [],
+                    error: null,
+                  }),
+              }
+              return write
             },
           }
+        }
         case 'contacts':
           // Three chains land here, all from findOrCreateContact:
           //   findContactByWaUserId: select('*').eq().eq().maybeSingle()
