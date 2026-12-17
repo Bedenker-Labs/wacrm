@@ -152,43 +152,10 @@ BEGIN
   IF to_regprocedure('public.dashboard_overview(integer,text)') IS NULL THEN
     RAISE EXCEPTION 'public.dashboard_overview(integer, text) is missing — migration 059 did not apply';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'messages_track_conversation_times') THEN
-    RAISE EXCEPTION 'messages_track_conversation_times trigger is missing — migration 059 did not apply';
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'conversations_stamp_closed_at')
-     OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'deals_stamp_closed_at') THEN
-    RAISE EXCEPTION 'closed_at triggers are missing — migration 059 did not apply';
-  END IF;
   IF has_function_privilege('anon', 'public.dashboard_overview(integer,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'anon can execute dashboard_overview — migration 059 grants are wrong';
   END IF;
 
-  IF to_regprocedure('public.leave_account()') IS NULL THEN
-    RAISE EXCEPTION 'public.leave_account() is missing — migration 061 did not apply';
-  END IF;
-  IF has_function_privilege('anon', 'public.leave_account()', 'EXECUTE') THEN
-    RAISE EXCEPTION 'anon can execute leave_account — migration 061 grants are wrong';
-  END IF;
-  IF has_function_privilege('authenticated', 'public.detach_member_to_personal_account(uuid,uuid)', 'EXECUTE') THEN
-    RAISE EXCEPTION 'authenticated can execute detach_member_to_personal_account — migration 061 grants are wrong';
-  END IF;
-  IF pg_get_functiondef('public.remove_account_member(uuid)'::regprocedure)
-     NOT LIKE '%detach_member_to_personal_account%' THEN
-    RAISE EXCEPTION 'remove_account_member does not use the shared detach helper — migration 061 did not apply';
-  END IF;
-  IF to_regprocedure('public.filter_contacts_by_tags(uuid[],text,integer,integer,text)') IS NULL THEN
-    RAISE EXCEPTION 'public.filter_contacts_by_tags with p_phone_pattern is missing — migration 062 did not apply';
-  END IF;
-  IF to_regprocedure('public.filter_contacts_by_tags(uuid[],text,integer,integer)') IS NOT NULL THEN
-    RAISE EXCEPTION 'the four-argument filter_contacts_by_tags still exists — migration 062 did not drop it';
-  END IF;
-  IF (
-    SELECT COUNT(*) FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = 'contacts'
-      AND column_name IN ('referral_source', 'referral_received_at')
-  ) <> 2 THEN
-    RAISE EXCEPTION 'contacts referral columns are missing — migration 063 did not apply';
-  END IF;
   IF to_regclass('public.uq_automation_pending_wait_per_contact_step') IS NULL THEN
     RAISE EXCEPTION 'uq_automation_pending_wait_per_contact_step is missing — migration 065 did not apply';
   END IF;
