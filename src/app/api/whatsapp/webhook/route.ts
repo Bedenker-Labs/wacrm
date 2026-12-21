@@ -33,6 +33,9 @@ import {
 } from '@/lib/whatsapp/template-webhook'
 import { applyMessageStatus } from '@/lib/whatsapp/message-status-sync'
 import { applyBroadcastRecipientStatus, flagBroadcastReply } from '@/lib/whatsapp/broadcast-recipient-webhook'
+import { buildInboundPushPayload } from '@/lib/notifications/push'
+import { sendPushToAccount } from '@/lib/notifications/push-server'
+import type { ContentType } from '@/types'
 
 // The `after()` callback in POST runs within this route's max duration.
 // Inbound processing can fan out to per-media Meta verification calls, so
@@ -820,6 +823,21 @@ async function processMessage(
   // so the broadcast's `replied_count` advances (via the aggregate
   // trigger installed in migration 003).
   await flagBroadcastReplyIfAny(accountId, contactRecord.id)
+
+  // Web Push to every device subscribed by the account's members.
+  // Delivered by the service worker, so it works with the app closed.
+  // Best-effort: never blocks or fails inbound processing.
+  try {
+    const pushPayload = buildInboundPushPayload({
+      conversationId: conversation.id,
+      contact: contactRecord,
+      contentType: contentType as ContentType,
+      contentText,
+    })
+    await sendPushToAccount(accountId, pushPayload)
+  } catch (pushError) {
+    console.error('[webhook] push notification failed:', pushError)
+  }
 
   // ============================================================
   // Flow runner dispatch.
