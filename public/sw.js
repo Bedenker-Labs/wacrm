@@ -12,6 +12,11 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
 
+// No-op fetch handler: some browsers only offer the install prompt
+// (and count the SW as active for PWA installability) when the worker
+// listens for fetch. We do not intercept any request.
+self.addEventListener('fetch', () => {});
+
 self.addEventListener('push', (event) => {
   let data = {};
   try {
