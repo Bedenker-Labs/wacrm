@@ -1888,6 +1888,26 @@
         "template": "📋 템플릿"
       }
     },
+    "pushNotifications": {
+    "title": "푸시 알림",
+    "description": "앱이나 브라우저가 닫혀 있어도 새 고객 메시지마다 이 기기에서 알림을 받으세요. wacrm을 앱으로 설치해야 합니다(Android/iOS에서 홈 화면에 추가).",
+    "toggleLabel": "새 고객 메시지 알림 받기(닫혀 있어도)",
+    "toggleDesc": "브라우저 푸시 서비스로 전달됩니다. 기기별로 저장됩니다.",
+    "statusEnabled": "이 기기에서 활성화됨.",
+    "statusDisabled": "이 기기에서 비활성화됨.",
+    "permissionBlocked": "브라우저가 알림을 차단했습니다",
+    "deniedHint": "브라우저 설정에서 이 사이트의 알림을 허용한 뒤(보통 주소창 옆 자물쇠 아이콘) 페이지를 새로고침하세요.",
+    "unsupported": "이 브라우저는 푸시 알림을 지원하지 않습니다.",
+    "notConfigured": "서버에 푸시 알림이 구성되어 있지 않습니다.",
+    "iosHint": "iPhone에서는 홈 화면에 wacrm을 추가한 뒤에만 푸시 알림이 작동합니다: 공유 → 홈 화면에 추가 후 그곳에서 여세요.",
+    "sendTest": "테스트 알림 보내기",
+    "testTitle": "테스트 알림",
+    "testBody": "푸시 알림이 작동합니다. 새 고객 메시지가 이렇게 표시됩니다.",
+    "testSent": "테스트 알림을 보냈습니다.",
+    "testFailed": "테스트 알림을 보낼 수 없습니다.",
+    "noSubscriptions": "구독된 기기가 없습니다. 먼저 알림을 활성화하세요.",
+    "enableFailed": "푸시 알림을 활성화할 수 없습니다."
+    },
     "apiKeys": {
       "title": "API 키",
       "description": "키는 공개 REST API(<apiCode>/api/v1</apiCode>)를 인증해 직접 자동화를 구축할 수 있게 해줍니다. <headerCode>Authorization: Bearer &lt;key&gt;</headerCode> 형식으로 전송하세요.",

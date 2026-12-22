@@ -1888,6 +1888,26 @@
         "template": "📋 Plantilla"
       }
     },
+    "pushNotifications": {
+    "title": "Notificaciones push",
+    "description": "Recibi una alerta en este dispositivo por cada nuevo mensaje de cliente, incluso con la app o el navegador cerrados. Requiere instalar wacrm como app (Agregar a pantalla de inicio en Android o iPhone).",
+    "toggleLabel": "Avisarme de nuevos mensajes de clientes (aunque esté cerrado)",
+    "toggleDesc": "Se entregan por el servicio push del navegador. Se guarda por dispositivo.",
+    "statusEnabled": "Activado en este dispositivo.",
+    "statusDisabled": "Desactivado en este dispositivo.",
+    "permissionBlocked": "Tu navegador bloqueó las notificaciones",
+    "deniedHint": "Permite las notificaciones de este sitio en la configuración de tu navegador (normalmente el ícono de candado junto a la barra de direcciones) y recargá la página.",
+    "unsupported": "Este navegador no admite notificaciones push.",
+    "notConfigured": "Las notificaciones push no están configuradas en el servidor.",
+    "iosHint": "En iPhone, las notificaciones push solo funcionan después de agregar wacrm a la pantalla de inicio: Compartir → Agregar a pantalla de inicio, y abrila desde ahí.",
+    "sendTest": "Enviar notificación de prueba",
+    "testTitle": "Notificación de prueba",
+    "testBody": "Las notificaciones push funcionan. Los nuevos mensajes de clientes se verán así.",
+    "testSent": "Notificación de prueba enviada.",
+    "testFailed": "No se pudo enviar la notificación de prueba.",
+    "noSubscriptions": "No hay dispositivos suscriptos. Activá las notificaciones primero.",
+    "enableFailed": "No se pudieron activar las notificaciones push."
+    },
     "apiKeys": {
       "title": "Claves de API",
       "description": "Las claves autentican la API REST pública (<apiCode>/api/v1</apiCode>) para que construyas tus propias automatizaciones. Envíalas como <headerCode>Authorization: Bearer &lt;key&gt;</headerCode>.",

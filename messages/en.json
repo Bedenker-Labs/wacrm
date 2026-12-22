@@ -1888,6 +1888,26 @@
         "template": "📋 Template"
       }
     },
+    "pushNotifications": {
+    "title": "Push notifications",
+    "description": "Get an alert on this device for every new customer message, even when the app or browser is closed. Requires installing wacrm as an app (Add to Home Screen on Android or iPhone).",
+    "toggleLabel": "Notify me about new customer messages (even when closed)",
+    "toggleDesc": "Delivered by the browser's push service. Saved per device.",
+    "statusEnabled": "Enabled on this device.",
+    "statusDisabled": "Off on this device.",
+    "permissionBlocked": "Your browser blocked notifications",
+    "deniedHint": "Allow notifications for this site in your browser settings (usually the lock icon next to the address bar) and reload the page.",
+    "unsupported": "This browser does not support push notifications.",
+    "notConfigured": "Push notifications are not configured on the server.",
+    "iosHint": "On iPhone, push notifications only work after adding wacrm to the Home Screen: Share → Add to Home Screen, then open it from there.",
+    "sendTest": "Send test notification",
+    "testTitle": "Test notification",
+    "testBody": "Push notifications work. New customer messages will look like this.",
+    "testSent": "Test notification sent.",
+    "testFailed": "Could not send the test notification.",
+    "noSubscriptions": "No subscribed devices. Enable notifications first.",
+    "enableFailed": "Could not enable push notifications."
+    },
     "apiKeys": {
       "title": "API keys",
       "description": "Keys authenticate the public REST API (<apiCode>/api/v1</apiCode>) so you can build your own automations. Send them as <headerCode>Authorization: Bearer &lt;key&gt;</headerCode>.",
